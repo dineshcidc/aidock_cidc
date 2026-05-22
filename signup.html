@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — AIDock-CIDC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #07091a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+    }
+
+    /* Soft center ambient glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 900px; height: 700px;
+      background: radial-gradient(ellipse at center, rgba(99,102,241,0.09) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Auth card ── */
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      background: rgba(11, 15, 34, 0.93);
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      border-radius: 22px;
+      padding: 44px 40px 40px;
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      backdrop-filter: blur(24px);
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      text-align: center;
+    }
+
+    /* ── Success glow — spreads outward on all four sides ── */
+    @keyframes successGlow {
+      0% {
+        border-color: rgba(99, 102, 241, 0.18);
+        box-shadow:
+          0 0 0 0   rgba(34, 197, 94, 0.72),
+          0 0 0 0   rgba(34, 197, 94, 0.28),
+          0 32px 80px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      50% {
+        border-color: rgba(34, 197, 94, 0.6);
+        box-shadow:
+          0 0 0 12px rgba(34, 197, 94, 0.07),
+          0 0 36px 14px rgba(34, 197, 94, 0.13),
+          0 32px 80px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      100% {
+        border-color: rgba(34, 197, 94, 0.42);
+        box-shadow:
+          0 0 0 6px rgba(34, 197, 94, 0.09),
+          0 0 22px 6px rgba(34, 197, 94, 0.08),
+          0 32px 80px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    .auth-card-success {
+      animation: successGlow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      border-color: rgba(34, 197, 94, 0.42);
+      box-shadow:
+        0 0 0 6px rgba(34, 197, 94, 0.09),
+        0 0 22px 6px rgba(34, 197, 94, 0.08),
+        0 32px 80px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* ── Input — identical on both pages ── */
+    .auth-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.06);
+      border-radius: 11px;
+      padding: 14px 16px 14px 46px;
+      color: #e2e8f0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .auth-input::placeholder { color: #3a4e6a; }
+    .auth-input:focus {
+      border-color: rgba(99, 102, 241, 0.38);
+      background: rgba(99, 102, 241, 0.05);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.07);
+    }
+
+    /* ── Primary button ── */
+    .auth-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #5b5ef4, #7c3aed);
+      border: none;
+      border-radius: 11px;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 22px rgba(99, 102, 241, 0.32);
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.01em;
+    }
+    .auth-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.46);
+    }
+    .auth-btn:active:not(:disabled) { transform: translateY(0); }
+    .auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Social button ── */
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      color: #94a3b8;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .social-btn:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      background: rgba(99, 102, 241, 0.07);
+      color: #c4b5fd;
+    }
+
+    /* ── Spinner ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 0; background: transparent; }
+    * { scrollbar-width: none; -ms-overflow-style: none; }
+    a { color: inherit; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+/* ── Checkmark icon ──────────────────────────────────────── */
+function CheckIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  );
+}
+
+/* ── Microsoft logo SVG ──────────────────────────────────── */
+function MicrosoftIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 21 21">
+      <rect x="0"  y="0"  width="10" height="10" fill="#f25022"/>
+      <rect x="11" y="0"  width="10" height="10" fill="#7fba00"/>
+      <rect x="0"  y="11" width="10" height="10" fill="#00a4ef"/>
+      <rect x="11" y="11" width="10" height="10" fill="#ffb900"/>
+    </svg>
+  );
+}
+
+/* ── Password strength ───────────────────────────────────── */
+const getStrength = (p) => {
+  let s = 0;
+  if (p.length >= 8)          s++;
+  if (p.length >= 12)         s++;
+  if (/[A-Z]/.test(p))        s++;
+  if (/[0-9]/.test(p))        s++;
+  if (/[^A-Za-z0-9]/.test(p)) s++;
+  return s;
+};
+const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+const strengthColors = ['', '#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981'];
+
+function StrengthBar({ password }) {
+  if (!password) return null;
+  const level = getStrength(password);
+  return (
+    <div style={{ marginTop: 8 }}>
+      <div style={{ display: 'flex', gap: 4, marginBottom: 5 }}>
+        {[1,2,3,4,5].map(i => (
+          <div key={i} style={{
+            flex: 1, height: 3, borderRadius: 3,
+            background: i <= level ? strengthColors[level] : 'rgba(255,255,255,0.08)',
+            transition: 'background 0.3s',
+          }} />
+        ))}
+      </div>
+      {level > 0 && (
+        <span style={{ fontSize: 11.5, fontWeight: 600, color: strengthColors[level] }}>
+          {strengthLabels[level]}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* ── Eye toggle ──────────────────────────────────────────── */
+function EyeBtn({ show, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 2, lineHeight: 1 }}
+    >
+      {show ? (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      )}
+    </button>
+  );
+}
+
+function App() {
+  const [firstName,   setFirstName]   = useState('');
+  const [lastName,    setLastName]    = useState('');
+  const [email,       setEmail]       = useState('');
+  const [password,    setPassword]    = useState('');
+  const [confirm,     setConfirm]     = useState('');
+  const [showPw,      setShowPw]      = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [loading,     setLoading]     = useState(false);
+  const [success,     setSuccess]     = useState(false);
+
+  const passwordsMatch   = confirm.length > 0 && password === confirm;
+  const passwordMismatch = confirm.length > 0 && password !== confirm;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (passwordMismatch) return;
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setSuccess(true);
+      setTimeout(() => { window.location.href = 'onboarding.html'; }, 1500);
+    }, 2000);
+  };
+
+  return (
+    <div className={`auth-card${success ? ' auth-card-success' : ''}`}>
+
+      {/* ── Logo ── */}
+      <a href="index.html" style={{
+        display: 'inline-flex', alignItems: 'center', gap: 10,
+        justifyContent: 'center', marginBottom: 26,
+      }}>
+        <div style={{
+          width: 40, height: 40, borderRadius: 11, flexShrink: 0,
+          background: 'linear-gradient(135deg, #6366f1, #7c3aed)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: '0 4px 16px rgba(99,102,241,0.4)',
+        }}>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" fillOpacity="0.95"/>
+            <path d="M2 17l10 5 10-5" stroke="white" strokeWidth="1.9" strokeLinecap="round" fill="none" strokeOpacity="0.55"/>
+            <path d="M2 12l10 5 10-5" stroke="white" strokeWidth="1.9" strokeLinecap="round" fill="none"/>
+          </svg>
+        </div>
+        <span style={{ fontSize: 20, fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.2px' }}>
+          AIDock<span style={{ color: '#a78bfa' }}>-CIDC</span>
+        </span>
+      </a>
+
+      {/* ── Heading ── */}
+      <h1 style={{ fontSize: 26, fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.4px', marginBottom: 8 }}>
+        Create your account
+      </h1>
+      <p style={{ fontSize: 14.5, color: '#4a5e7a', marginBottom: 32, lineHeight: 1.5 }}>
+        Join 50,000+ AI enthusiasts on AIDock — always free
+      </p>
+
+      {/* ── Social buttons ── */}
+      <div style={{ display: 'flex', gap: 10, marginBottom: 22 }}>
+        <button className="social-btn">
+          <svg width="17" height="17" viewBox="0 0 48 48">
+            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.4 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 18.9 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.4 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.2 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.4 4.3-4.5 5.7l6.2 5.2C36.9 40 44 35 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <button className="social-btn">
+          <MicrosoftIcon />
+          Continue with Microsoft
+        </button>
+      </div>
+
+      {/* ── Divider ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 26 }}>
+        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' }} />
+        <span style={{ fontSize: 11.5, color: '#1e2d42', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+          or sign up with email
+        </span>
+        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' }} />
+      </div>
+
+      {/* ── Form ── */}
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18, textAlign: 'left' }}>
+
+        {/* First name + Last name row */}
+        <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+            </span>
+            <input
+              type="text"
+              className="auth-input"
+              placeholder="First name"
+              value={firstName}
+              onChange={e => setFirstName(e.target.value)}
+              required
+              autoComplete="given-name"
+            />
+          </div>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+            </span>
+            <input
+              type="text"
+              className="auth-input"
+              placeholder="Last name"
+              value={lastName}
+              onChange={e => setLastName(e.target.value)}
+              required
+              autoComplete="family-name"
+            />
+          </div>
+        </div>
+
+        {/* Email */}
+        <div style={{ position: 'relative' }}>
+          <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <input
+            type="email"
+            className="auth-input"
+            placeholder="Email address"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </div>
+
+        {/* Password + strength bar */}
+        <div>
+          <div style={{ position: 'relative' }}>
+            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input
+              type={showPw ? 'text' : 'password'}
+              className="auth-input"
+              placeholder="Create a password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              style={{ paddingRight: 46 }}
+            />
+            <EyeBtn show={showPw} onToggle={() => setShowPw(v => !v)} />
+          </div>
+          <StrengthBar password={password} />
+        </div>
+
+        {/* Confirm password */}
+        <div>
+          <div style={{ position: 'relative' }}>
+            <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2c3e57" strokeWidth="2">
+                <path d="M9 12l2 2 4-4"/>
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input
+              type={showConfirm ? 'text' : 'password'}
+              className="auth-input"
+              placeholder="Confirm password"
+              value={confirm}
+              onChange={e => setConfirm(e.target.value)}
+              required
+              autoComplete="new-password"
+              style={{
+                paddingRight: 68,
+                borderColor: passwordMismatch ? '#ef4444' : passwordsMatch ? '#22c55e' : undefined,
+                boxShadow:   passwordMismatch ? '0 0 0 4px rgba(239,68,68,0.09)'
+                           : passwordsMatch   ? '0 0 0 4px rgba(34,197,94,0.09)'
+                           : undefined,
+              }}
+            />
+            <div style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              {passwordsMatch && (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              )}
+              {passwordMismatch && (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              )}
+              <EyeBtn show={showConfirm} onToggle={() => setShowConfirm(v => !v)} />
+            </div>
+          </div>
+          {passwordMismatch && (
+            <p style={{ fontSize: 11.5, color: '#ef4444', marginTop: 6, paddingLeft: 2 }}>
+              Passwords do not match
+            </p>
+          )}
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          className="auth-btn"
+          disabled={loading || success || passwordMismatch}
+          style={{
+            marginTop: 2,
+            ...(success ? {
+              background: 'linear-gradient(135deg, #16a34a, #15803d)',
+              boxShadow: '0 4px 22px rgba(34,197,94,0.35)',
+              cursor: 'default',
+            } : {}),
+          }}
+        >
+          {loading ? (
+            <><div className="spinner" /> Creating account...</>
+          ) : success ? (
+            <><CheckIcon /> Account created successfully</>
+          ) : 'Create Account'}
+        </button>
+      </form>
+
+      {/* ── Footer link ── */}
+      <p style={{ marginTop: 28, fontSize: 14, color: '#2c3e57', textAlign: 'center' }}>
+        Already have an account?{' '}
+        <a
+          href="login.html"
+          style={{ color: '#818cf8', fontWeight: 700 }}
+          onMouseOver={e => e.target.style.color = '#a78bfa'}
+          onMouseOut={e => e.target.style.color = '#818cf8'}
+        >
+          Sign in
+        </a>
+      </p>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+
+<!-- ── AI Chat Sticky Button ── -->
+<style>
+  .ai-chat-wrap {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .ai-chat-tooltip {
+    background: #1a1f3a; border: 1px solid rgba(99,102,241,0.28);
+    color: #e2e8f0; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 500;
+    padding: 8px 14px; border-radius: 10px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transform: translateY(6px);
+    transition: opacity 0.22s, transform 0.22s; box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+    position: relative;
+  }
+  .ai-chat-tooltip::after {
+    content: ''; position: absolute; bottom: -5px; right: 22px;
+    width: 9px; height: 9px; background: #1a1f3a;
+    border-right: 1px solid rgba(99,102,241,0.28); border-bottom: 1px solid rgba(99,102,241,0.28);
+    transform: rotate(45deg);
+  }
+  .ai-chat-wrap:hover .ai-chat-tooltip { opacity: 1; transform: translateY(0); }
+  .ai-chat-btn {
+    width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    box-shadow: 0 4px 24px rgba(99,102,241,0.45);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: aiChatPulse 3s ease-in-out infinite; flex-shrink: 0;
+  }
+  .ai-chat-btn:hover { transform: scale(1.1); box-shadow: 0 6px 32px rgba(99,102,241,0.65); animation: none; }
+  .ai-chat-btn svg { width: 26px; height: 26px; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(255,255,255,0.4)); }
+  @keyframes aiChatPulse {
+    0%, 100% { box-shadow: 0 4px 28px rgba(99,102,241,0.5), 0 0 0 0 rgba(139,92,246,0.3); }
+    60%       { box-shadow: 0 4px 28px rgba(99,102,241,0.5), 0 0 0 12px rgba(139,92,246,0); }
+  }
+  @keyframes aiSparkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25%       { transform: scale(1.08) rotate(6deg); }
+    75%       { transform: scale(0.96) rotate(-4deg); }
+  }
+  .ai-chat-btn:not(:hover) svg { animation: aiSparkle 4s ease-in-out infinite; }
+</style>
+<div class="ai-chat-wrap">
+  <div class="ai-chat-tooltip">Ask AI · Find the right tools</div>
+  <button class="ai-chat-btn" title="Ask AI to find the right tools for you">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2.5C12 2.5 13 7.8 15.2 10C17.4 12.2 22 13 22 13C22 13 17.4 13.8 15.2 16C13 18.2 12 23.5 12 23.5C12 23.5 11 18.2 8.8 16C6.6 13.8 2 13 2 13C2 13 6.6 12.2 8.8 10C11 7.8 12 2.5 12 2.5Z" fill="white"/>
+      <path d="M19.5 1C19.5 1 20 3.5 21 4.5C22 5.5 24 6 24 6C24 6 22 6.5 21 7.5C20 8.5 19.5 11 19.5 11C19.5 11 19 8.5 18 7.5C17 6.5 15 6 15 6C15 6 17 5.5 18 4.5C19 3.5 19.5 1 19.5 1Z" fill="rgba(255,255,255,0.75)"/>
+      <path d="M5 15C5 15 5.4 17 6.2 17.8C7 18.6 9 19 9 19C9 19 7 19.4 6.2 20.2C5.4 21 5 23 5 23C5 23 4.6 21 3.8 20.2C3 19.4 1 19 1 19C1 19 3 18.6 3.8 17.8C4.6 17 5 15 5 15Z" fill="rgba(255,255,255,0.6)"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ── AI Chat Landing Overlay ── -->
+<style>
+  .ai-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #070a18;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease; overflow: hidden;
+  }
+  .ai-overlay.open { opacity: 1; pointer-events: all; }
+  .aio-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 58% 52% at 50% 34%, rgba(99,102,241,0.15) 0%, transparent 68%),
+      radial-gradient(ellipse 32% 30% at 18% 82%, rgba(139,92,246,0.08) 0%, transparent 58%),
+      radial-gradient(ellipse 28% 28% at 82% 76%, rgba(99,102,241,0.06) 0%, transparent 58%);
+  }
+  .aio-close {
+    position: absolute; top: 22px; right: 24px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+    color: #64748b; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s, transform 0.2s; font-family: 'Outfit', sans-serif;
+  }
+  .aio-close:hover { background: rgba(255,255,255,0.1); color: #cbd5e1; transform: scale(1.08); }
+  .aio-visual {
+    position: relative; width: 216px; height: 216px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 0;
+    opacity: 0; transform: scale(0.8) translateY(14px);
+    transition: opacity 0.44s ease 0.08s, transform 0.52s cubic-bezier(0.34,1.56,0.64,1) 0.08s;
+  }
+  .ai-overlay.open .aio-visual { opacity: 1; transform: scale(1) translateY(0); }
+  .aio-halo { position: absolute; width: 216px; height: 216px; border-radius: 50%; background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 65%); animation: aioHalo 5s ease-in-out infinite; }
+  .aio-ring { position: absolute; border-radius: 50%; }
+  .aio-r1 { width: 130px; height: 130px; border: 1.5px solid rgba(99,102,241,0.3); animation: aioR1 9s linear infinite; }
+  .aio-r2 { width: 182px; height: 182px; border: 1px dashed rgba(139,92,246,0.18); animation: aioR2 20s linear infinite reverse; }
+  .aio-dot { position: absolute; border-radius: 50%; }
+  .aio-d1 { width: 8px; height: 8px; top: -4px; left: 50%; transform: translateX(-50%); background: #818cf8; box-shadow: 0 0 10px rgba(129,140,248,0.95), 0 0 22px rgba(129,140,248,0.4); }
+  .aio-d2 { width: 6px; height: 6px; bottom: -3px; left: 50%; transform: translateX(-50%); background: #a78bfa; box-shadow: 0 0 9px rgba(167,139,250,0.85); }
+  .aio-d3 { width: 5px; height: 5px; top: 50%; right: -2.5px; transform: translateY(-50%); background: rgba(99,102,241,0.85); box-shadow: 0 0 8px rgba(99,102,241,0.75); }
+  .aio-d4 { width: 5px; height: 5px; top: -2.5px; right: 24%; background: rgba(196,181,253,0.75); box-shadow: 0 0 7px rgba(196,181,253,0.65); }
+  .aio-orb { position: absolute; z-index: 3; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 36% 33%, #c4b5fd 0%, #8b5cf6 44%, #4338ca 90%); box-shadow: 0 0 0 12px rgba(99,102,241,0.1), 0 0 40px rgba(99,102,241,0.68), 0 0 80px rgba(99,102,241,0.22); display: flex; align-items: center; justify-content: center; animation: aioOrb 4.5s ease-in-out infinite; }
+  .aio-orb svg { width: 32px; height: 32px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.6)); }
+  .aio-spark { position: absolute; }
+  .aio-body { text-align: center; max-width: 490px; padding: 0 28px; position: relative; z-index: 2; opacity: 0; transform: translateY(26px); transition: opacity 0.46s ease 0.26s, transform 0.46s ease 0.26s; }
+  .ai-overlay.open .aio-body { opacity: 1; transform: translateY(0); }
+  .aio-title { font-family: 'Outfit', sans-serif; font-size: clamp(30px, 4.5vw, 44px); font-weight: 700; color: #f1f5f9; line-height: 1.24; letter-spacing: -0.022em; margin-bottom: 14px; }
+  .aio-title .g { background: linear-gradient(90deg, #818cf8 0%, #a78bfa 52%, #c4b5fd 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .aio-sub { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 400; color: #3f4a63; line-height: 1.8; margin-bottom: 36px; max-width: 580px; margin-left: auto; margin-right: auto; }
+  .aio-cta { display: inline-flex; align-items: center; gap: 9px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none; cursor: pointer; color: #fff; font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600; padding: 13px 30px; border-radius: 50px; box-shadow: 0 4px 22px rgba(99,102,241,0.42), inset 0 1px 0 rgba(255,255,255,0.15); transition: transform 0.2s, box-shadow 0.2s; letter-spacing: 0.01em; }
+  .aio-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.58), inset 0 1px 0 rgba(255,255,255,0.15); }
+  .aio-cta svg { width: 15px; height: 15px; transition: transform 0.2s; }
+  .aio-cta:hover svg { transform: translateX(3px); }
+  @keyframes aioHalo { 0%, 100% { transform: scale(1); opacity: 0.65; } 50% { transform: scale(1.22); opacity: 1; } }
+  @keyframes aioOrb { 0%, 100% { box-shadow: 0 0 0 12px rgba(99,102,241,0.1), 0 0 40px rgba(99,102,241,0.68), 0 0 80px rgba(99,102,241,0.22); } 50% { box-shadow: 0 0 0 18px rgba(99,102,241,0.07), 0 0 56px rgba(99,102,241,0.8), 0 0 100px rgba(99,102,241,0.3); } }
+  @keyframes aioR1 { to { transform: rotate(360deg); } }
+  @keyframes aioR2 { to { transform: rotate(360deg); } }
+  @keyframes aioFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.12); } }
+</style>
+
+<div id="aiChatOverlay" class="ai-overlay" role="dialog" aria-modal="true">
+  <div class="aio-bg"></div>
+  <button class="aio-close" aria-label="Close">✕</button>
+  <div class="aio-visual">
+    <div class="aio-halo"></div>
+    <div class="aio-ring aio-r2"><div class="aio-dot aio-d4"></div></div>
+    <div class="aio-ring aio-r1">
+      <div class="aio-dot aio-d1"></div>
+      <div class="aio-dot aio-d2"></div>
+      <div class="aio-dot aio-d3"></div>
+    </div>
+    <div class="aio-orb">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2.5C12 2.5 13 7.8 15.2 10C17.4 12.2 22 13 22 13C22 13 17.4 13.8 15.2 16C13 18.2 12 23.5 12 23.5C12 23.5 11 18.2 8.8 16C6.6 13.8 2 13 2 13C2 13 6.6 12.2 8.8 10C11 7.8 12 2.5 12 2.5Z" fill="white"/>
+        <path d="M19.5 1C19.5 1 20 3.5 21 4.5C22 5.5 24 6 24 6C24 6 22 6.5 21 7.5C20 8.5 19.5 11 19.5 11C19.5 11 19 8.5 18 7.5C17 6.5 15 6 15 6C15 6 17 5.5 18 4.5C19 3.5 19.5 1 19.5 1Z" fill="rgba(255,255,255,0.7)"/>
+        <path d="M5 15C5 15 5.4 17 6.2 17.8C7 18.6 9 19 9 19C9 19 7 19.4 6.2 20.2C5.4 21 5 23 5 23C5 23 4.6 21 3.8 20.2C3 19.4 1 19 1 19C1 19 3 18.6 3.8 17.8C4.6 17 5 15 5 15Z" fill="rgba(255,255,255,0.55)"/>
+      </svg>
+    </div>
+    <svg class="aio-spark" style="top:16px;left:18px;width:13px;height:13px;opacity:0.65;animation:aioFloat 3.5s ease-in-out infinite;" viewBox="0 0 24 24" fill="rgba(167,139,250,0.75)"><path d="M12 2C12 2 13 7.5 15.2 10C17.4 12.5 22 13 22 13C22 13 17.4 13.5 15.2 16C13 18.5 12 24 12 24C12 24 11 18.5 8.8 16C6.6 13.5 2 13 2 13C2 13 6.6 12.5 8.8 10C11 7.5 12 2 12 2Z"/></svg>
+    <svg class="aio-spark" style="bottom:18px;right:14px;width:10px;height:10px;opacity:0.5;animation:aioFloat 4.8s ease-in-out 1.2s infinite;" viewBox="0 0 24 24" fill="rgba(129,140,248,0.7)"><path d="M12 2C12 2 13 7.5 15.2 10C17.4 12.5 22 13 22 13C22 13 17.4 13.5 15.2 16C13 18.5 12 24 12 24C12 24 11 18.5 8.8 16C6.6 13.5 2 13 2 13C2 13 6.6 12.5 8.8 10C11 7.5 12 2 12 2Z"/></svg>
+    <svg class="aio-spark" style="top:46px;right:12px;width:8px;height:8px;opacity:0.45;animation:aioFloat 5.4s ease-in-out 0.6s infinite;" viewBox="0 0 24 24" fill="rgba(196,181,253,0.7)"><path d="M12 2C12 2 13 7.5 15.2 10C17.4 12.5 22 13 22 13C22 13 17.4 13.5 15.2 16C13 18.5 12 24 12 24C12 24 11 18.5 8.8 16C6.6 13.5 2 13 2 13C2 13 6.6 12.5 8.8 10C11 7.5 12 2 12 2Z"/></svg>
+    <svg class="aio-spark" style="bottom:38px;left:12px;width:8px;height:8px;opacity:0.4;animation:aioFloat 4s ease-in-out 2s infinite;" viewBox="0 0 24 24" fill="rgba(167,139,250,0.65)"><path d="M12 2C12 2 13 7.5 15.2 10C17.4 12.5 22 13 22 13C22 13 17.4 13.5 15.2 16C13 18.5 12 24 12 24C12 24 11 18.5 8.8 16C6.6 13.5 2 13 2 13C2 13 6.6 12.5 8.8 10C11 7.5 12 2 12 2Z"/></svg>
+  </div>
+  <div class="aio-body">
+    <h1 class="aio-title">Discover the Right<br/><span class="g">AI Tool for Your Needs</span></h1>
+    <p class="aio-sub">Chat with AIDock AI to find the best tools for design, coding, testing, content creation, and more — based on your task.</p>
+    <a href="chat.html" class="aio-cta" style="text-decoration:none;">
+      Get Started
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var btn = document.querySelector('.ai-chat-btn');
+  var ov  = document.getElementById('aiChatOverlay');
+  if (!btn || !ov) return;
+  var cl = ov.querySelector('.aio-close');
+  btn.addEventListener('click', function(){ ov.classList.add('open'); });
+  if (cl) cl.addEventListener('click', function(){ ov.classList.remove('open'); });
+  ov.addEventListener('click', function(e){
+    if (e.target === ov || e.target.classList.contains('aio-bg')) ov.classList.remove('open');
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') ov.classList.remove('open'); });
+})();
+</script>
+</body>
+</html>
